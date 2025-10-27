@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE TERMINAL - Password Manager v2.0</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body>
+    <!-- Matrix Rain Canvas -->
+    <canvas id="matrix-canvas"></canvas>
+    
+    <!-- Scanline Effect -->
+    <div class="scanlines"></div>
+    
+    <!-- Boot Sequence -->
+    <div id="boot-sequence" class="boot-sequence">
+        <div class="boot-text" id="boot-text">INITIALIZING SYSTEM...</div>
+        <div class="boot-progress">
+            <div class="boot-fill"></div>
+        </div>
+    </div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="system-time" id="system-time">00:00:00</div>
+            <h1 class="title glitch" data-text="PASSWORD MANAGER">PASSWORD MANAGER</h1>
+            <p class="subtitle">SECURE TERMINAL ACCESS <span class="cursor">█</span></p>
+        </div>
+        
+        <!-- Terminal Window -->
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-buttons">
+                    <div class="terminal-button close"></div>
+                    <div class="terminal-button minimize"></div>
+                    <div class="terminal-button maximize"></div>
+                </div>
+                <div class="terminal-title">root@secure-terminal</div>
+            </div>
+            
+            <div class="terminal-content">
+                <!-- Main Menu -->
+                <div id="main-menu" class="main-menu">
+                    <div class="prompt">root@secure:~$ SELECT_OPERATION</div>
+                    
+                    <div class="menu-item" data-feature="check-password">
+                        <span class="menu-icon">🔍</span>
+                        <span class="menu-command">[CHECK_PASSWORD]</span>
+                        <span class="menu-description">Analyze password strength</span>
+                    </div>
+                    
+                    <div class="menu-item" data-feature="generate-password">
+                        <span class="menu-icon">⚡</span>
+                        <span class="menu-command">[GENERATE_PWD]</span>
+                        <span class="menu-description">Generate secure password</span>
+                    </div>
+                    
+                    <div class="menu-item" data-feature="encrypt-data">
+                        <span class="menu-icon">🔒</span>
+                        <span class="menu-command">[ENCRYPT_DATA]</span>
+                        <span class="menu-description">Encrypt password</span>
+                    </div>
+                    
+                    <div class="menu-item" data-feature="decrypt-data">
+                        <span class="menu-icon">🔓</span>
+                        <span class="menu-command">[DECRYPT_DATA]</span>
+                        <span class="menu-description">Decrypt password</span>
+                    </div>
+                    
+                    <div class="menu-item" data-feature="system-info">
+                        <span class="menu-icon">📊</span>
+                        <span class="menu-command">[SYSTEM_INFO]</span>
+                        <span class="menu-description">View statistics</span>
+                    </div>
+                    
+                    <div class="menu-item" data-feature="exit" onclick="location.reload()">
+                        <span class="menu-icon">🚪</span>
+                        <span class="menu-command">[EXIT]</span>
+                        <span class="menu-description">Logout</span>
+                    </div>
+                </div>
+
+                
+                <!-- Feature Screens -->
+                
+                <!-- Password Checker Screen -->
+                <div id="check-password-screen" class="feature-screen">
+                    <div class="feature-header">
+                        <h2 class="feature-title">[CHECK_PASSWORD] ANALYSIS MODULE</h2>
+                        <button class="back-btn" onclick="app.showMainMenu()">[BACK]</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">root@secure:~$ ENTER_PASSWORD &gt;</label>
+                        <div class="input-group">
+                            <input type="password" id="password-input" class="form-input" placeholder="Enter password for analysis..." autocomplete="new-password">
+                            <button type="button" class="input-addon" id="toggle-visibility">[SHOW]</button>
+                        </div>
+                    </div>
+                    
+                    <div id="password-analysis" class="analysis-report" style="display: none;"></div>
+                    
+                    <div class="strength-meter" style="display: none;" id="strength-display">
+                        <span class="meter-text">SECURITY LEVEL:</span>
+                        <div class="meter-bar">
+                            <div class="meter-fill" id="strength-fill"></div>
+                        </div>
+                        <span class="meter-text" id="strength-score">0/5</span>
+                    </div>
+                </div>
+                
+                <!-- Password Generator Screen -->
+                <div id="generate-password-screen" class="feature-screen">
+                    <div class="feature-header">
+                        <h2 class="feature-title">[GENERATE_PWD] SECURE GENERATOR</h2>
+                        <button class="back-btn" onclick="app.showMainMenu()">[BACK]</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Enter length (min 8):</label>
+                        <input type="number" id="pwd-length" class="form-input" value="12" min="8" max="128">
+                    </div>
+                    
+                    <button class="btn" onclick="app.generatePassword()">[GENERATE]</button>
+                    
+                    <div id="generated-output" class="output-box" style="display: none;"></div>
+                    
+                    <button id="copy-generated" class="btn" style="display: none;" onclick="app.copyToClipboard('generated-password')">[COPY_TO_CLIPBOARD]</button>
+                </div>
+                
+                <!-- Encryption Screen -->
+                <div id="encrypt-data-screen" class="feature-screen">
+                    <div class="feature-header">
+                        <h2 class="feature-title">[ENCRYPT_DATA] SECURITY MODULE</h2>
+                        <button class="back-btn" onclick="app.showMainMenu()">[BACK]</button>
+                    </div>
+                    
+                    <div class="mode-selection">
+                        <div class="mode-option active" data-mode="passphrase" onclick="app.selectEncryptionMode('passphrase')">
+                            <div class="mode-title">[MODE_A] PASSPHRASE</div>
+                            <div class="mode-description">Encrypt with master passphrase</div>
+                        </div>
+                        <div class="mode-option" data-mode="keyfile" onclick="app.selectEncryptionMode('keyfile')">
+                            <div class="mode-title">[MODE_B] KEY-FILE</div>
+                            <div class="mode-description">Encrypt with system key</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">ENTER_DATA &gt;</label>
+                        <input type="password" id="encrypt-input" class="form-input" placeholder="Password to encrypt...">
+                    </div>
+                    
+                    <div id="passphrase-group" class="form-group">
+                        <label class="form-label">ENTER_PASSPHRASE &gt;</label>
+                        <input type="password" id="encrypt-passphrase" class="form-input" placeholder="Master passphrase...">
+                    </div>
+                    
+                    <div id="keyfile-group" class="form-group" style="display: none;">
+                        <div class="status-message status-info">Using system keyfile: secret.key</div>
+                    </div>
+                    
+                    <button class="btn" onclick="app.encryptData()">[ENCRYPT]</button>
+                    
+                    <div id="encrypt-output" class="output-box" style="display: none;"></div>
+                    
+                    <button id="copy-encrypted" class="btn" style="display: none;" onclick="app.copyToClipboard('encrypted-data')">[COPY_ENCRYPTED]</button>
+                    
+                    <div class="status-message status-warning">⚠ REMEMBER PASSPHRASE - NO RECOVERY POSSIBLE</div>
+                </div>
+                
+                <!-- Decryption Screen -->
+                <div id="decrypt-data-screen" class="feature-screen">
+                    <div class="feature-header">
+                        <h2 class="feature-title">[DECRYPT_DATA] RECOVERY MODULE</h2>
+                        <button class="back-btn" onclick="app.showMainMenu()">[BACK]</button>
+                    </div>
+                    
+                    <div class="mode-selection">
+                        <div class="mode-option active" data-mode="passphrase" onclick="app.selectDecryptionMode('passphrase')">
+                            <div class="mode-title">[MODE_A] PASSPHRASE</div>
+                            <div class="mode-description">Decrypt with passphrase</div>
+                        </div>
+                        <div class="mode-option" data-mode="keyfile" onclick="app.selectDecryptionMode('keyfile')">
+                            <div class="mode-title">[MODE_B] KEY-FILE</div>
+                            <div class="mode-description">Decrypt with system key</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">PASTE_ENCRYPTED_DATA &gt;</label>
+                        <textarea id="decrypt-input" class="form-input" rows="3" placeholder="Paste encrypted data here..."></textarea>
+                    </div>
+                    
+                    <div id="decrypt-passphrase-group" class="form-group">
+                        <label class="form-label">ENTER_PASSPHRASE &gt;</label>
+                        <input type="password" id="decrypt-passphrase" class="form-input" placeholder="Master passphrase used for encryption...">
+                    </div>
+                    
+                    <div id="decrypt-keyfile-group" class="form-group" style="display: none;">
+                        <div class="status-message status-info">Using system keyfile: secret.key</div>
+                    </div>
+                    
+                    <button class="btn" onclick="app.decryptData()">[DECRYPT]</button>
+                    
+                    <div id="decrypt-output" class="output-box" style="display: none;"></div>
+                    
+                    <button id="copy-decrypted" class="btn" style="display: none;" onclick="app.copyToClipboard('decrypted-data')">[COPY_DECRYPTED]</button>
+                </div>
+                
+                <!-- System Info Screen -->
+                <div id="system-info-screen" class="feature-screen">
+                    <div class="feature-header">
+                        <h2 class="feature-title">[SYSTEM_INFO] STATUS REPORT</h2>
+                        <button class="back-btn" onclick="app.showMainMenu()">[BACK]</button>
+                    </div>
+                    
+                    <div class="dashboard">
+                        <div class="dashboard-card">
+                            <div class="dashboard-title">SESSION TIME</div>
+                            <div class="dashboard-value" id="session-time">00:00:00</div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <div class="dashboard-title">PASSWORDS CHECKED</div>
+                            <div class="dashboard-value" id="passwords-checked">0</div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <div class="dashboard-title">PASSWORDS GENERATED</div>
+                            <div class="dashboard-value" id="passwords-generated">0</div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <div class="dashboard-title">ENCRYPTIONS</div>
+                            <div class="dashboard-value" id="encryptions-count">0</div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <div class="dashboard-title">DECRYPTIONS</div>
+                            <div class="dashboard-value" id="decryptions-count">0</div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <div class="dashboard-title">SYSTEM INTEGRITY</div>
+                            <div class="dashboard-value">100%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+        <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
